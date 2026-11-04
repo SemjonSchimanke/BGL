@@ -12,6 +12,9 @@ data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
+# Figures
+figures/*
+
 # Jupyter
 .ipynb_checkpoints/
 
