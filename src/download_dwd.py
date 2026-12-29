@@ -1,8 +1,10 @@
-
 from pathlib import Path
 from urllib.parse import urljoin
 import re
 import requests
+
+# Alte Daten werden nicht automatisch aktualisiert.
+# Sie müssen manuell gelöscht werden.
 
 BASE_URL = (
     "https://opendata.dwd.de/climate_environment/CDC/"

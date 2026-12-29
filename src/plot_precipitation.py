@@ -114,7 +114,7 @@ def plot_annual_precipitation(data):
             width=0.85,
             color="steelblue",
             alpha=0.65,
-            label="Annual precipitation"
+            label="Jährlicher Niederschlag"
         )
 
         # 10-year running mean
@@ -123,7 +123,7 @@ def plot_annual_precipitation(data):
             means,
             color="darkred",
             linewidth=2,
-            label="10-year running mean"
+            label="10-jähriges gleitendes Mittel"
         )
 
         # Reference climatology
@@ -133,7 +133,7 @@ def plot_annual_precipitation(data):
                 color="black",
                 linestyle="--",
                 linewidth=1.5,
-                label=f"1991-2020 mean ({n_reference} years): "
+                label=f"Mittlerer Wert 1991-2020: "
                       f"{reference:.0f} mm"
             )
 
@@ -150,10 +150,10 @@ def plot_annual_precipitation(data):
             )
 
         ax.set_title(f"{name} (DWD {station_id})")
-        ax.set_ylabel("Precipitation (mm)")
+        ax.set_ylabel("Niederschlag (mm)")
         ax.set_ylim(bottom=0)
         ax.grid(axis="y", alpha=0.3)
-        ax.legend(loc="upper left", fontsize=9)
+        ax.legend(loc="lower left", fontsize=9)
 
         print(
             f"{name}: 1991-2020 mean = "
@@ -167,7 +167,7 @@ def plot_annual_precipitation(data):
     axes[-1].set_xlim(START_YEAR - 1, END_YEAR + 1)
 
     fig.suptitle(
-        "Annual precipitation in Berchtesgadener Land",
+        "Jährlich akkumulierter Niederschlag",
         fontsize=15,
         fontweight="bold"
     )

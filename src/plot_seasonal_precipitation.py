@@ -190,7 +190,7 @@ def plot_station(station_id, station_name, data):
     axes[-1].set_xlim(START_YEAR - 1, END_YEAR + 1)
 
     fig.suptitle(
-        f"Seasonal precipitation – {station_name} "
+        f"Niederschlag in den Jahreszeiten – {station_name} "
         f"(DWD {station_id})",
         fontsize=16,
         fontweight="bold"

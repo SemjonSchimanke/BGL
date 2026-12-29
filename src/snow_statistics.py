@@ -32,6 +32,10 @@ RUNNING_WINDOW = 10
 PLOT_START_YEAR = 1962   # Winter 1961/62
 PLOT_END_YEAR = 2026     # Winter 2025/26
 
+# Snow-season definition
+SNOW_START_MONTH = 10
+SNOW_END_MONTH = 4
+
 # Ranking seasons ending in these years
 RANKING_YEARS = [2025, 2026]
 
@@ -125,11 +129,23 @@ def read_snow_data():
 
 
 def season_dates(end_year):
-    """September 1 to May 31, inclusive."""
-    return (
-        date(end_year - 1, 9, 1),
-        date(end_year, 5, 31)
-    )
+    """
+    Return the first and last day of a snow season.
+
+    Example with October-April:
+    2025/26 = 2025-10-01 through 2026-04-30.
+    """
+    start = date(end_year - 1, SNOW_START_MONTH, 1)
+
+    # First day of the month following the final month
+    if SNOW_END_MONTH == 12:
+        next_month = date(end_year + 1, 1, 1)
+    else:
+        next_month = date(end_year, SNOW_END_MONTH + 1, 1)
+
+    end = next_month - timedelta(days=1)
+
+    return start, end
 
 
 def calculate_snow_seasons(daily):
@@ -190,7 +206,10 @@ def calculate_snow_seasons(daily):
 
 
 def save_statistics(results):
-    path = PROCESSED_DIR / "snow_statistics.csv"
+    path = PROCESSED_DIR / (
+        f"snow_statistics_{SNOW_START_MONTH:02d}"
+        f"-{SNOW_END_MONTH:02d}.csv"
+    )
 
     with path.open(
         "w", newline="", encoding="utf-8"
@@ -236,12 +255,8 @@ def plot_station(rows, station, name):
         return
 
     metrics = [
-        ("snow_cover_days", "Snow-cover days", "days"),
-        (
-            "maximum_snow_depth_cm",
-            "Maximum snow depth",
-            "cm"
-        ),
+        ("snow_cover_days", "Anzahl Tage mit Schneedecke", "Anzahl der Tage"),
+        ("maximum_snow_depth_cm", "Maximale Schneehöhe", "cm"),
     ]
 
     fig, axes = plt.subplots(
@@ -275,7 +290,7 @@ def plot_station(rows, station, name):
         ax.plot(
             years, running_mean(values, RUNNING_WINDOW),
             color="darkred", linewidth=2,
-            label="10-season running mean"
+            label="10-jähriges gleitendes Mittel"
         )
 
         if reference is not None:
@@ -283,8 +298,7 @@ def plot_station(rows, station, name):
                 reference,
                 color="black", linestyle="--",
                 label=(
-                    f"1991–2020 mean: {reference:.1f} {unit} "
-                    f"(n={len(reference_values)})"
+                    f"Mittlerer Wert 1991–2020: {reference:.1f} {unit} "
                 )
             )
 
@@ -299,20 +313,23 @@ def plot_station(rows, station, name):
         ax.set_ylabel(unit)
         ax.set_ylim(bottom=0)
         ax.grid(axis="y", alpha=0.25)
-        ax.legend(loc="upper left")
+        ax.legend(loc="lower left")
 
-    axes[-1].set_xlabel("Snow-season ending year")
+    axes[-1].set_xlabel("Jahr in dem der Winter endet")
     axes[-1].set_xlim(
         PLOT_START_YEAR - 0.5,
         PLOT_END_YEAR + 0.5
     )
 
     fig.suptitle(
-        f"Snow climatology – {name} (DWD {station})",
+        f"Schnee – {name} (DWD {station})",
         fontsize=15, fontweight="bold"
     )
 
-    filename = f"snow_statistics_{station}"
+    filename = (
+        f"snow_statistics_{station}_"
+        f"{SNOW_START_MONTH:02d}-{SNOW_END_MONTH:02d}"
+    )
 
     fig.savefig(FIGURE_DIR / f"{filename}.png", dpi=300)
 #    fig.savefig(FIGURE_DIR / f"{filename}.pdf")

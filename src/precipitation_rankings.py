@@ -189,6 +189,23 @@ def ytd_rankings(station_id, cutoff):
     return totals
 
 
+def spring_summer_rankings(seasonal, station_id):
+    """
+    Combine March-May (MAM) and June-August (JJA).
+
+    Include a year only when both seasons are complete.
+    """
+    spring = seasonal.get((station_id, "MAM"), {})
+    summer = seasonal.get((station_id, "JJA"), {})
+
+    combined = {}
+
+    for year in sorted(set(spring) & set(summer)):
+        combined[year] = spring[year] + summer[year]
+
+    return combined
+
+
 def main():
     annual = read_statistics("annual_statistics.csv")
     seasonal = read_statistics("seasonal_statistics.csv")
@@ -213,6 +230,13 @@ def main():
                     year,
                     seasonal.get((station_id, season), {})
                 )
+
+        print("\nSPRING + SUMMER (MARCH–AUGUST)")
+        print_ranking(
+            "Spring + Summer",
+            2026,
+            spring_summer_rankings(seasonal, station_id)
+        )
 
         print("\nYEAR TO DATE")
         print(f"Comparison: January 1 – {AS_OF_DATE:%B %d}")
